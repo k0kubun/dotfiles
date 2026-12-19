@@ -1,0 +1,14 @@
+{
+  "cacheWarming": "idle",
+  "defaultThinkingLevel": "xhigh",
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
+  },
+  "showCacheMissNotices": true,
+  "theme": "claude",
+  "quietStartup": "header",
+  "tuiMode": "regular"
+}
