@@ -38,10 +38,23 @@ module DDNS
   end
 end
 
+# The network card with the default route. VPN interfaces have no `device`.
+def physical_interface
+  `ip -4 route show default`.scan(/ dev (\S+)/).flatten.find do |interface|
+    File.exist?("/sys/class/net/#{interface}/device")
+  end
+end
+
 ip_path = File.expand_path('./current', __dir__)
 
 old_ip = File.read(ip_path)
-new_ip = `curl -s https://api.ipify.org`
+
+# Bypass VPNs. With a full-tunnel VPN on, a plain request would return the VPN server's public IP.
+interface = physical_interface or abort "[#{Time.now}] No physical interface has a default route"
+new_ip = IO.popen(['curl', '-s', '-4', '-m', '30', '--interface', interface, 'https://api.ipify.org'], &:read)
+unless new_ip.match?(/\A\d+(\.\d+){3}\z/)
+  abort "[#{Time.now}] Failed to get the public IP through #{interface}"
+end
 
 if old_ip == new_ip
   puts "[#{Time.now}] Not changed from: #{old_ip}"
